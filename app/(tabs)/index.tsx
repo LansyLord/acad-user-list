@@ -1,98 +1,171 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { UserCard, type UserStatus } from '@/components/user-card';
+import { Colors, Fonts } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+
+type User = {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  status: UserStatus;
+};
+
+const users: User[] = [
+  {
+    id: '1',
+    name: 'Ana Souza',
+    role: 'Desenvolvedora Mobile',
+    email: 'ana.souza@email.com',
+    status: 'Online',
+  },
+  {
+    id: '2',
+    name: 'Bruno Lima',
+    role: 'UI Designer',
+    email: 'bruno.lima@email.com',
+    status: 'Offline',
+  },
+  {
+    id: '3',
+    name: 'Carla Mendes',
+    role: 'Product Owner',
+    email: 'carla.mendes@email.com',
+    status: 'Online',
+  },
+  {
+    id: '4',
+    name: 'Diego Alves',
+    role: 'Analista de Dados',
+    email: 'diego.alves@email.com',
+    status: 'Ausente',
+  },
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const palette = isDark ? darkTheme : lightTheme;
+  const onlineCount = users.filter((user) => user.status === 'Online').length;
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <View style={[styles.screen, { backgroundColor: palette.background }]}>
+      <FlatList
+        data={users}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <View style={styles.headerCopy}>
+              <Text style={[styles.kicker, { color: palette.accent }]}>Painel de contatos</Text>
+              <Text style={[styles.title, { color: palette.text }]}>Lista de Usuários</Text>
+              <Text style={[styles.subtitle, { color: palette.muted }]}>Um layout organizado com cards para visualizar status, cargo e contato de cada pessoa.</Text>
+            </View>
+
+            <View style={styles.summaryRow}>
+              <View style={[styles.summaryCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+                <Text style={[styles.summaryLabel, { color: palette.muted }]}>Total de usuários</Text>
+                <Text style={[styles.summaryValue, { color: palette.text }]}>{users.length}</Text>
+              </View>
+
+              <View style={[styles.summaryCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+                <Text style={[styles.summaryLabel, { color: palette.muted }]}>Online agora</Text>
+                <Text style={[styles.summaryValue, { color: palette.text }]}>{onlineCount}</Text>
+              </View>
+            </View>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <UserCard
+            name={item.name}
+            role={item.role}
+            email={item.email}
+            status={item.status}
+            accentColor={palette.accent}
+            surfaceColor={palette.card}
+            borderColor={palette.border}
+            textColor={palette.text}
+            mutedTextColor={palette.muted}
+          />
+        )}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
   );
 }
 
+const lightTheme = {
+  background: '#eef4fb',
+  card: '#ffffff',
+  border: '#d8e3f1',
+  text: Colors.light.text,
+  muted: '#5a728b',
+  accent: '#0a7ea4',
+};
+
+const darkTheme = {
+  background: '#0b1220',
+  card: '#111a2b',
+  border: '#22314c',
+  text: Colors.dark.text,
+  muted: '#9eb0c8',
+  accent: '#5ed3ff',
+};
+
 const styles = StyleSheet.create({
-  titleContainer: {
+  screen: {
+    flex: 1,
+  },
+  listContent: {
+    flexGrow: 1,
+    paddingHorizontal: 20,
+    paddingTop: 56,
+    paddingBottom: 24,
+  },
+  header: {
+    gap: 16,
+    marginBottom: 16,
+  },
+  headerCopy: {
+    gap: 8,
+  },
+  kicker: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  title: {
+    fontSize: 34,
+    lineHeight: 40,
+    fontFamily: Fonts.rounded,
+    fontWeight: '800',
+  },
+  subtitle: {
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  summaryRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    gap: 12,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  summaryCard: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 16,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  summaryLabel: {
+    fontSize: 13,
+    marginBottom: 6,
+  },
+  summaryValue: {
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  separator: {
+    height: 12,
   },
 });
